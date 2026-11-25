@@ -141,7 +141,7 @@ export default function OrdenPage() {
         <div>
           <Seccion titulo="Avisar a Comunicación">
             <div className="card space-y-3 p-4">
-              <p className="text-sm text-tinta-suave">Para que vayan a sacar fotos y video del trabajo.</p>
+              <p className="text-sm text-tinta-suave">Para que vayan a sacar fotos del trabajo.</p>
               {contactos.map((c) => (
                 <BotonWhatsapp key={c.id} tel={c.whatsapp} texto={mensajeComunicacion(o, lineas, ctx)} onEnviado={() => marcar({ enviado_comunicacion_en: new Date().toISOString() })}>
                   Enviar a {c.nombre}{c.area !== "Comunicación" ? ` (${c.area})` : ""}
@@ -161,7 +161,7 @@ export default function OrdenPage() {
             </div>
           </Seccion>
 
-          <Seccion titulo="Fotos y videos">
+          <Seccion titulo="Fotos">
             <Adjuntos ordenId={o.id} momentos={["antes", "despues"]} />
           </Seccion>
 

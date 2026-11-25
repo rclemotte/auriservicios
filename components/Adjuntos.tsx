@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, Trash2, Film } from "lucide-react";
+import { Camera, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { comprimirFoto } from "@/lib/fotos";
 import { usePerfil } from "@/components/Shell";
 
 type Adj = { id: number; ruta: string; tipo: string; momento: string; url?: string };
 
 const MOMENTOS: Record<string, string> = { pedido: "Del pedido", antes: "Antes", despues: "Después" };
 
-// Fotos y videos de un pedido o de una orden (bucket privado "adjuntos").
+// Fotos de un pedido o de una orden (bucket privado "adjuntos").
+// Se comprimen en el celular antes de subir (~300 KB cada una).
 export default function Adjuntos({ solicitudId, ordenId, momentos = ["pedido"] }: { solicitudId?: number; ordenId?: number; momentos?: string[] }) {
   const { puedeEditar } = usePerfil();
   const [lista, setLista] = useState<Adj[]>([]);
@@ -42,9 +44,20 @@ export default function Adjuntos({ solicitudId, ordenId, momentos = ["pedido"] }
     setSubiendo(true);
     const sb = createClient();
     for (const f of Array.from(files)) {
+      if (!f.type.startsWith("image/")) {
+        setError(`${f.name} no es una foto. Solo se pueden subir fotos.`);
+        continue;
+      }
+      let foto: Blob;
+      try {
+        foto = await comprimirFoto(f);
+      } catch {
+        setError("No se pudo procesar " + f.name);
+        continue;
+      }
       const carpeta = solicitudId ? `solicitudes/${solicitudId}` : `ordenes/${ordenId}`;
-      const ruta = `${carpeta}/${Date.now()}-${f.name.replace(/[^\w.-]/g, "_")}`;
-      const up = await sb.storage.from("adjuntos").upload(ruta, f);
+      const ruta = `${carpeta}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+      const up = await sb.storage.from("adjuntos").upload(ruta, foto, { contentType: "image/jpeg" });
       if (up.error) {
         setError("No se pudo subir " + f.name + ": " + up.error.message);
         continue;
@@ -53,7 +66,7 @@ export default function Adjuntos({ solicitudId, ordenId, momentos = ["pedido"] }
         solicitud_id: solicitudId ?? null,
         orden_id: ordenId ?? null,
         ruta,
-        tipo: f.type.startsWith("video") ? "video" : f.type.startsWith("image") ? "foto" : "otro",
+        tipo: "foto",
         momento,
       });
     }
@@ -72,7 +85,7 @@ export default function Adjuntos({ solicitudId, ordenId, momentos = ["pedido"] }
 
   return (
     <div className="card p-4">
-      {lista.length === 0 && <p className="mb-3 text-sm text-tinta-suave">Todavía no hay fotos ni videos.</p>}
+      {lista.length === 0 && <p className="mb-3 text-sm text-tinta-suave">Todavía no hay fotos.</p>}
       {momentos.map((m) => {
         const items = lista.filter((a) => a.momento === m);
         if (!items.length) return null;
@@ -82,11 +95,7 @@ export default function Adjuntos({ solicitudId, ordenId, momentos = ["pedido"] }
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {items.map((a) => (
                 <div key={a.id} className="group relative aspect-square overflow-hidden rounded-2xl bg-crema">
-                  {a.tipo === "video" ? (
-                    <a href={a.url} target="_blank" rel="noreferrer" className="flex h-full w-full items-center justify-center text-marca"><Film size={32} /></a>
-                  ) : (
-                    <a href={a.url} target="_blank" rel="noreferrer"><img src={a.url} alt="" className="h-full w-full object-cover" /></a>
-                  )}
+                  <a href={a.url} target="_blank" rel="noreferrer"><img src={a.url} alt="" loading="lazy" className="h-full w-full object-cover" /></a>
                   {puedeEditar && (
                     <button onClick={() => borrar(a)} className="absolute right-1 top-1 rounded-full bg-white/90 p-1.5 text-red-700" aria-label="Borrar">
                       <Trash2 size={14} />
@@ -106,8 +115,8 @@ export default function Adjuntos({ solicitudId, ordenId, momentos = ["pedido"] }
             </select>
           )}
           <label className="btn-claro cursor-pointer">
-            <Camera size={18} /> {subiendo ? "Subiendo…" : "Agregar fotos o videos"}
-            <input ref={input} type="file" accept="image/*,video/*" multiple hidden onChange={(e) => subir(e.target.files)} />
+            <Camera size={18} /> {subiendo ? "Subiendo…" : "Agregar fotos"}
+            <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => subir(e.target.files)} />
           </label>
         </div>
       )}

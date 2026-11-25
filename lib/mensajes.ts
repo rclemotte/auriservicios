@@ -57,7 +57,7 @@ export function mensajeComunicacion(o: Orden, lineas: LineaOrden[], c: Ctx): str
     lineas.length ? `\n*Equipos y personal:*\n${cuadrilla(lineas, c)}` : null,
     o.referente ? `👷 Encargado: ${o.referente}${o.referente_telefono ? " (" + o.referente_telefono + ")" : ""}` : null,
     ``,
-    `📸 Pedimos cobertura con fotos y video del trabajo.`,
+    `📸 Pedimos cobertura con fotos del trabajo.`,
   ];
   return partes.filter((x) => x !== null).join("\n");
 }

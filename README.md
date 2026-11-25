@@ -38,7 +38,7 @@ En el celular: abrir la URL → "Agregar a pantalla de inicio".
 | Ruta | Qué hace |
 |---|---|
 | `/agenda` | Cuadrillas del día (como el cuaderno), tilde de hecho, rutina por chofer por WhatsApp, equipos libres/en taller, compartir la agenda |
-| `/solicitudes` | Pedidos: servicio, solicitante (ciudadano, comisión, concejal, director), barrio, ubicación confirmada, celular de quien pidió, fotos/videos, pedidos relacionados |
+| `/solicitudes` | Pedidos: servicio, solicitante (ciudadano, comisión, concejal, director), barrio, ubicación confirmada, celular de quien pidió, fotos (comprimidas a ~300 KB en el celular), pedidos relacionados |
 | `/ordenes` | Órdenes de trabajo con nº correlativo, varios equipos+chofer por orden, km/combustible/nº de talonario, pedidos enlazados, botones de WhatsApp, impresión con el formato del talonario |
 | `/equipos` | Maquinarias (por nº) y vehículos (por chapa): ficha técnica, estado (operativo / en taller / descompuesto / en desuso), operador habitual, disponibilidad del día, historial |
 | `/personal` | Choferes, operadores, cuadrilla y referentes con CI, WhatsApp y equipo habitual |

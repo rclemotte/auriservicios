@@ -168,7 +168,7 @@ export default function SolicitudPage() {
           <div className="card p-5">
             <Campo label="Observaciones"><textarea rows={2} className="campo" value={s.observaciones ?? ""} onChange={(e) => set("observaciones", e.target.value)} placeholder="Ej.: pedir ubicación, ir a mirar" /></Campo>
           </div>
-          {nuevo && <p className="px-1 text-sm text-tinta-suave">Después de guardar vas a poder agregar fotos y videos.</p>}
+          {nuevo && <p className="px-1 text-sm text-tinta-suave">Después de guardar vas a poder agregar fotos.</p>}
           {error && <Aviso>{error}</Aviso>}
           <div className="flex gap-3">
             {!nuevo && <button type="button" onClick={() => setEditando(false)} className="btn-borde flex-1">Cancelar</button>}
@@ -216,7 +216,7 @@ export default function SolicitudPage() {
               </div>
             </div>
           </Seccion>
-          <Seccion titulo="Fotos y videos">
+          <Seccion titulo="Fotos">
             <Adjuntos solicitudId={Number(id)} />
           </Seccion>
         </div>

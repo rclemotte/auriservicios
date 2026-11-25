@@ -175,13 +175,14 @@ create table if not exists orden_solicitudes (
   primary key (orden_id, solicitud_id)
 );
 
--- Fotos, videos y ubicación de pedidos y trabajos (archivos en Storage, bucket "adjuntos").
+-- Fotos de pedidos y trabajos (archivos en Storage, bucket "adjuntos").
+-- Solo fotos: se comprimen en el celular a ~300 KB antes de subir.
 create table if not exists adjuntos (
   id serial primary key,
   solicitud_id int references solicitudes(id) on delete cascade,
   orden_id int references ordenes(id) on delete cascade,
   ruta text not null,              -- ruta dentro del bucket
-  tipo text not null default 'foto' check (tipo in ('foto', 'video', 'otro')),
+  tipo text not null default 'foto' check (tipo in ('foto')),
   momento text not null default 'antes' check (momento in ('pedido', 'antes', 'despues')),
   creado_en timestamptz not null default now()
 );
@@ -348,10 +349,11 @@ drop trigger if exists perfiles_proteger_rol on perfiles;
 create trigger perfiles_proteger_rol before update on perfiles
   for each row execute function proteger_rol();
 
--- ---------- Archivos (fotos y videos) ----------
--- Bucket privado "adjuntos" en Supabase Storage.
-insert into storage.buckets (id, name, public) values ('adjuntos', 'adjuntos', false)
-on conflict (id) do nothing;
+-- ---------- Archivos (fotos) ----------
+-- Bucket privado "adjuntos" en Supabase Storage: solo imágenes, máximo 1 MB por archivo.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('adjuntos', 'adjuntos', false, 1048576, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists adjuntos_leer on storage.objects;
 drop policy if exists adjuntos_subir on storage.objects;
