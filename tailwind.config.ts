@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Paleta "Filigrana": azul profundo y oro de la filigrana luqueña.
+// Paleta AuriServicios: azul profundo y oro (inspirado en la filigrana luqueña).
 // Inspirada en la ciudad, sin nada oficial de la Municipalidad.
 const config: Config = {
   content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}"],

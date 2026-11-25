@@ -48,8 +48,8 @@ export default function ImprimirOrdenPage() {
               <div className="flex items-center gap-3">
                 <img src="/icon.svg" alt="" className="h-12 w-12" />
                 <div>
-                  <div className="font-display text-xl font-extrabold leading-none">Servicios Generales</div>
-                  <div className="text-xs font-bold text-tinta-suave">Luque · documento de uso interno</div>
+                  <div className="font-display text-xl font-extrabold leading-none">AuriServicios</div>
+                  <div className="text-xs font-bold text-tinta-suave">Servicios Generales · Luque · uso interno</div>
                 </div>
               </div>
               <div className="text-right">

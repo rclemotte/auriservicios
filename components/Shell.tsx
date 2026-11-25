@@ -37,8 +37,8 @@ export function Logo({ claro = false }: { claro?: boolean }) {
     <div className="flex items-center gap-2.5">
       <img src="/icon.svg" alt="" className="h-10 w-10" />
       <div className={claro ? "text-white" : "text-tinta"}>
-        <div className="font-display text-[1.35rem] font-extrabold leading-none">Filigrana</div>
-        <div className={`text-xs font-bold ${claro ? "text-white/70" : "text-tinta-suave"}`}>Servicios Generales · Luque</div>
+        <div className="font-display text-[1.35rem] font-extrabold leading-none">AuriServicios</div>
+        <div className={`text-xs font-bold ${claro ? "text-white/70" : "text-tinta-suave"}`}>Gestión inteligente de servicios urbanos</div>
       </div>
     </div>
   );

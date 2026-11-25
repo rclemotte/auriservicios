@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Filigrana · Servicios Generales",
-  description: "Solicitudes, órdenes de trabajo, equipos y personal — Servicios Generales, Luque",
+  title: "AuriServicios",
+  description: "Gestión inteligente de servicios urbanos: pedidos, órdenes de trabajo, maquinarias y personal.",
   manifest: "/manifest.webmanifest",
 };
 

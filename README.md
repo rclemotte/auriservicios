@@ -1,11 +1,13 @@
-# Filigrana · Servicios Generales (Luque)
+# AuriServicios
+
+_Gestión inteligente de servicios urbanos._
 
 Web app (PWA) para el área de Servicios Generales y Limpieza: pedidos de la ciudadanía,
 órdenes de trabajo, agenda diaria de cuadrillas, maquinarias y vehículos, choferes y
 operadores, taller/gomería y control semanal. Envío por WhatsApp al chofer y a Comunicación.
 
 Herramienta de uso interno del área. **No es un sistema oficial de la Municipalidad** y no usa
-su escudo ni su logo: la identidad "Filigrana" (azul y oro) está inspirada en la filigrana luqueña.
+su escudo ni su logo: la identidad de AuriServicios (azul y oro, con el emblema de la flor de filigrana) está inspirada en la filigrana luqueña.
 
 Stack: Next.js 14 (App Router) + React 18 + TypeScript + Tailwind 3 + Supabase (Auth + Postgres + RLS + Storage).
 Mismo stack que Sibarys y RedSokappy. Hosting en Vercel (free tier).
