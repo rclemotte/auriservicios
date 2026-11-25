@@ -1,0 +1,9 @@
+{
+  "name": "Filigrana · Servicios Generales",
+  "short_name": "Filigrana",
+  "start_url": "/agenda",
+  "display": "standalone",
+  "background_color": "#F6F8F5",
+  "theme_color": "#1E3A6E",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
