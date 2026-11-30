@@ -14,7 +14,7 @@ export default function DiagnosticoPage() {
       const r: [string, string][] = [];
       const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
       r.push(["URL de Supabase", process.env.NEXT_PUBLIC_SUPABASE_URL ?? "(vacía)"]);
-      r.push(["Tipo de clave", key.startsWith("sb_publishable") ? "publishable (nueva)" : key.startsWith("eyJ") ? "anon (JWT)" : "desconocida"]);
+      r.push(["Tipo de clave", key.startsWith("sb_secret") ? "⚠️ SECRETA: no debe ir en NEXT_PUBLIC_SUPABASE_ANON_KEY" : key.startsWith("sb_publishable") ? "publishable (nueva)" : key.startsWith("eyJ") ? "anon (JWT)" : "desconocida"]);
       const { data: u, error: eu } = await sb.auth.getUser();
       r.push(["Usuario", eu ? "ERROR: " + eu.message : `${u.user?.email} · ${u.user?.id}`]);
       const p = await sb.from("perfiles").select("id, nombre, rol").eq("id", u.user?.id ?? "");

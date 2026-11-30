@@ -21,7 +21,8 @@ Mismo stack que Sibarys y RedSokappy. Hosting en Vercel (free tier).
 1. **Authentication → Users → Add user** (correo + contraseña, marcar "Auto confirm").
 2. El usuario entra como "Solo consulta". Para el primer administrador, en SQL Editor:
    `update perfiles set rol = 'admin', nombre = 'Nombre Apellido' where id = (select id from auth.users where email = 'correo@...');`
-3. Después, los roles se cambian desde **Ajustes → Usuarios** dentro de la app.
+3. Después, los usuarios se crean, bloquean y cambian de rol o contraseña desde **Ajustes → Usuarios** (solo administradores).
+   Para eso Vercel necesita la variable `SUPABASE_SECRET_KEY` (Supabase → Project Settings → API Keys → Secret keys). Nunca con prefijo `NEXT_PUBLIC_`.
 
 Roles: `admin` (todo), `operador` (carga y edita), `consulta` (solo ve).
 

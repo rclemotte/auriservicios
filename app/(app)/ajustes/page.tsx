@@ -99,27 +99,104 @@ function Lista({
 function Usuarios() {
   const { esAdmin } = usePerfil();
   const [filas, setFilas] = useState<any[] | null>(null);
-  useEffect(() => {
-    createClient().from("perfiles").select("*").order("nombre").then(({ data }) => setFilas(data ?? []));
-  }, []);
-  if (!filas) return <Cargando filas={2} />;
-  async function cambiar(id: string, cambios: any) {
-    setFilas(filas!.map((f) => (f.id === id ? { ...f, ...cambios } : f)));
-    await createClient().from("perfiles").update(cambios).eq("id", id);
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+  const [form, setForm] = useState({ nombre: "", email: "", password: "", rol: "operador" });
+  const [creando, setCreando] = useState(false);
+
+  async function cargar() {
+    const r = await fetch("/api/usuarios");
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      setError(j.error ?? "No se pudo cargar la lista de usuarios.");
+      setFilas([]);
+      return;
+    }
+    setFilas(j.usuarios);
   }
+  useEffect(() => {
+    if (esAdmin) cargar();
+  }, [esAdmin]);
+
+  if (!esAdmin) return <p className="card p-4 text-sm text-tinta-suave">Solo un administrador puede ver y crear usuarios.</p>;
+  if (!filas) return <Cargando filas={2} />;
+
+  async function cambiar(id: string, cambios: any) {
+    setError(null);
+    setFilas(filas!.map((f) => (f.id === id ? { ...f, ...cambios } : f)));
+    const { error } = await createClient().from("perfiles").update(cambios).eq("id", id);
+    if (error) setError(error.message);
+  }
+  async function patch(id: string, body: any, aviso: string) {
+    setError(null);
+    setOk(null);
+    const r = await fetch("/api/usuarios", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, ...body }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return setError(j.error ?? "No se pudo guardar.");
+    setOk(aviso);
+    cargar();
+  }
+  async function crear(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setOk(null);
+    setCreando(true);
+    const r = await fetch("/api/usuarios", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(form) });
+    const j = await r.json().catch(() => ({}));
+    setCreando(false);
+    if (!r.ok) return setError(j.error ?? "No se pudo crear el usuario.");
+    setOk(`Usuario creado. ${form.nombre} ya puede entrar con ${form.email} y la contraseña que pusiste.`);
+    setForm({ nombre: "", email: "", password: "", rol: "operador" });
+    cargar();
+  }
+
   return (
-    <div className="card space-y-2 p-4">
-      {filas.map((f) => (
-        <div key={f.id} className="flex flex-wrap items-center gap-2">
-          <input disabled={!esAdmin} className="campo flex-1 py-2" defaultValue={f.nombre} onBlur={(e) => e.target.value !== f.nombre && cambiar(f.id, { nombre: e.target.value })} />
-          <select disabled={!esAdmin} className="campo w-auto py-2" value={f.rol} onChange={(e) => cambiar(f.id, { rol: e.target.value })}>
-            <option value="admin">Administrador</option>
+    <div className="space-y-3">
+      <div className="card divide-y divide-linea">
+        {filas.map((f) => (
+          <div key={f.id} className={`space-y-2 p-4 ${f.bloqueado ? "opacity-50" : ""}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <input className="campo min-w-[10rem] flex-1 py-2" defaultValue={f.nombre} onBlur={(e) => e.target.value !== f.nombre && cambiar(f.id, { nombre: e.target.value })} />
+              <select className="campo w-auto py-2" value={f.rol} onChange={(e) => cambiar(f.id, { rol: e.target.value })}>
+                <option value="admin">Administrador</option>
+                <option value="operador">Operador (carga datos)</option>
+                <option value="consulta">Solo consulta</option>
+              </select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span className="flex-1 text-tinta-suave">{f.email}{f.bloqueado ? " · bloqueado" : ""}</span>
+              <button
+                className="btn-chico bg-marca-50 text-marca"
+                onClick={() => {
+                  const c = prompt(`Nueva contraseña para ${f.nombre || f.email} (mínimo 8 caracteres):`);
+                  if (c) patch(f.id, { password: c }, "Contraseña cambiada.");
+                }}
+              >
+                Cambiar contraseña
+              </button>
+              <button className="btn-chico bg-crema text-tinta" onClick={() => patch(f.id, { bloquear: !f.bloqueado }, f.bloqueado ? "Usuario desbloqueado." : "Usuario bloqueado: ya no puede entrar.")}>
+                {f.bloqueado ? "Desbloquear" : "Bloquear"}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+      <form onSubmit={crear} className="card space-y-3 p-4">
+        <h3 className="font-display text-lg font-bold">Nuevo usuario</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <input required className="campo" placeholder="Nombre y apellido" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
+          <input required type="email" autoCapitalize="none" className="campo" placeholder="Correo" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <input required minLength={8} className="campo" placeholder="Contraseña inicial (mín. 8)" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <select className="campo" value={form.rol} onChange={(e) => setForm({ ...form, rol: e.target.value })}>
             <option value="operador">Operador (carga datos)</option>
+            <option value="admin">Administrador</option>
             <option value="consulta">Solo consulta</option>
           </select>
         </div>
-      ))}
-      <p className="pt-2 text-xs text-tinta-suave">Los usuarios nuevos se crean en Supabase → Authentication → Add user. Aparecen acá como “Solo consulta” hasta que un administrador les cambie el rol.</p>
+        <button disabled={creando} className="btn-sol w-full">{creando ? "Creando…" : "Crear usuario"}</button>
+      </form>
+      {error && <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+      {ok && <p className="rounded-2xl bg-marca-50 px-4 py-3 text-sm font-bold text-marca">{ok}</p>}
     </div>
   );
 }
@@ -130,6 +207,9 @@ export default function AjustesPage() {
       <Cabecera titulo="Ajustes" subtitulo="Catálogos y avisos" />
       <div className="grid gap-5 lg:grid-cols-2">
         <div>
+          <Seccion titulo="Usuarios">
+            <Usuarios />
+          </Seccion>
           <Seccion titulo="Avisos a Comunicación">
             <Lista
               tabla="contactos_aviso"
@@ -153,9 +233,6 @@ export default function AjustesPage() {
                 { k: "aplica_a", label: "Aplica a", tipo: "select", opciones: [["todos", "Todos"], ["vehiculo", "Vehículos"], ["maquina", "Máquinas"]] },
               ]}
             />
-          </Seccion>
-          <Seccion titulo="Usuarios">
-            <Usuarios />
           </Seccion>
         </div>
       </div>
