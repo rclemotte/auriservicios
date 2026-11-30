@@ -304,6 +304,16 @@ drop trigger if exists ordenes_sync_solicitud on ordenes;
 create trigger ordenes_sync_solicitud after update of estado on ordenes
   for each row execute function sync_desde_orden();
 
+-- ---------- Permisos de la API ----------
+-- Los proyectos nuevos de Supabase ya no dan acceso automático a las tablas
+-- creadas por SQL: hay que otorgarlo explícitamente. El acceso real lo filtra RLS.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public grant usage, select on sequences to authenticated;
+
 -- ---------- Seguridad (RLS) ----------
 -- Cualquier usuario logueado ve todo. "consulta" solo lee; "operador" y "admin" cargan.
 create or replace function puede_editar() returns boolean
