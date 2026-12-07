@@ -33,7 +33,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const esPublica = path === "/login" || path.startsWith("/auth");
+  const esPublica = path === "/login" || path === "/restablecer" || path.startsWith("/auth");
 
   // Sin sesión y en ruta privada -> al login.
   if (!user && !esPublica) {
