@@ -34,7 +34,7 @@ export default function ControlesPage() {
       {!lista || !listo ? (
         <Cargando />
       ) : (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Seccion titulo={`Sin control esta semana (${faltan.length})`}>
             {faltan.length === 0 ? (
               <p className="card p-4 text-sm font-bold text-marca">Todos los equipos tienen su control de la semana.</p>
