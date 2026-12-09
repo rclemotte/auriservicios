@@ -191,7 +191,7 @@ export default function SolicitudPage() {
           <button onClick={() => setEditando(true)} className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-marca shadow-flotante" aria-label="Editar"><Pencil /></button>
         )}
       />
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div>
           <Seccion titulo="Detalle">
             <div className="card space-y-4 p-5">
